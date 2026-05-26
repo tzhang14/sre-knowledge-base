@@ -29,7 +29,7 @@ All timestamps use full ISO 8601 UTC format: `YYYY-MM-DDTHH:MM:SSZ`.
 ## Per-Repo File Structure
 
 ```
-ai-docs/repos/<repo-name>/
+docs/repos/<repo-name>/
 ├── knowledge-skill.md
 ├── overview.md
 ├── infrastructure.md  ← if applicable
@@ -75,7 +75,7 @@ status: "current"
 ## Per-Topic File Structure
 
 ```
-ai-docs/topics/<topic>/   (infrastructure/ cicd/ alerting/ runbooks/ onboarding/)
+docs/topics/<topic>/   (infrastructure/ cicd/ alerting/ runbooks/ onboarding/)
 ├── knowledge-skill.md
 ├── patterns.md
 ├── reference.md
@@ -139,7 +139,7 @@ Gap labels:
 ## index.md
 
 ```markdown
-# ai-docs Index
+# docs Index
 
 ## Repos
 | Page | Summary |
@@ -179,7 +179,7 @@ Gap labels:
 ## README.md
 
 ```markdown
-# ai-docs — SRE Knowledge Base
+# docs — SRE Knowledge Base
 
 One-paragraph description of what this wiki covers and how it is maintained.
 
@@ -192,7 +192,7 @@ One-paragraph description of what this wiki covers and how it is maintained.
 ---
 
 ## Memory Mesh Schema (`memory-mesh.json`)
-The Brain: A high-density structure for AI retrieval. 
+The Brain: A high-density structure for AI retrieval.
 
 ```json
 {
@@ -204,7 +204,7 @@ The Brain: A high-density structure for AI retrieval.
       "name": "Human name",
       "type": "cluster" | "service" | "module" | "secret" | "network" | "policy",
       "props": {
-        "key": "value" 
+        "key": "value"
       },
       "canonical_file": "repos/platform/infrastructure.md"
     }
@@ -253,7 +253,7 @@ severity: "critical" | "warning" | "info"
 Describe what was observed (logs, alerts, user reports).
 
 ## 🔍 Investigation
-The path taken to find the root cause. 
+The path taken to find the root cause.
 - Tried: X $\rightarrow$ Result: Y
 - Checked: Z $\rightarrow$ Observation: W
 
@@ -261,7 +261,7 @@ The path taken to find the root cause.
 The definitive reason why this happened.
 
 ## ✅ Resolution
-The exact steps taken to resolve the issue. 
+The exact steps taken to resolve the issue.
 - Command: `...`
 - Change: `...`
 
@@ -281,7 +281,7 @@ To prevent "Mega-files" that exhaust AI context and human patience:
 
 **Rotation Logic**:
 1. **Logical Split**: Divide content by entity, service, or sub-topic.
-2. **Versioning**: 
+2. **Versioning**:
    - For `repos/`: create sub-folders (e.g., `repos/<repo>/infrastructure/` $\rightarrow$ `network.md`, `compute.md`).
    - For `events/`: rotate by month (e.g., `events/2026-05-insights.md` $\rightarrow$ `events/2026-06-insights.md`).
 3. **Index Update**: Ensure `index.md` reflects all new split files.

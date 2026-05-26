@@ -26,7 +26,7 @@ gh auth status
 find <repo_path> \
   -not -path '*/.git/*' -not -path '*/node_modules/*' \
   -not -path '*/vendor/*' -not -path '*/__pycache__/*' \
-  -not -path '*/ai-docs/*' -not -path '*/ai-docs-chn/*' \
+  -not -path '*/docs/*' -not -path '*/docs-chn/*' \
   -type f | sort
 ```
 
@@ -50,7 +50,7 @@ grep "^## \[" log.md
 
 ```bash
 # Read the last_sync value for a specific repo
-grep "<org/repo>" ~/github/ai-docs/sync-state.md
+grep "<org/repo>" ~/github/docs/sync-state.md
 ```
 
 - If the row exists → extract the `last_sync` ISO8601 value and use as the PR date filter.
@@ -88,7 +88,7 @@ GH_HOST=<hostname> gh pr view <PR_NUMBER> --repo <org/repo> --json number,title,
 ### Phase 1 — Drift reverse-scan (mandatory before writing)
 
 ```bash
-grep -r "<entity-name>" ai-docs/ --include="*.md" -l
+grep -r "<entity-name>" docs/ --include="*.md" -l
 ```
 
 ---
@@ -98,7 +98,7 @@ grep -r "<entity-name>" ai-docs/ --include="*.md" -l
 ### Drift scan — find version-like strings repeated across layers
 
 ```bash
-grep -r "version\|chart\|tag\|image\|replicas" ai-docs/topics/ --include="*.md" -h | grep -v "see repos\|source:" | sort -u
+grep -r "version\|chart\|tag\|image\|replicas" docs/topics/ --include="*.md" -h | grep -v "see repos\|source:" | sort -u
 ```
 
 ---
@@ -130,15 +130,15 @@ cat > /tmp/new_log_entry.md << 'EOF'
 | #100 | 2025-04-17T10:00:00Z | short summary |
 Wiki: (none)
 EOF
-cat /tmp/new_log_entry.md ~/github/ai-docs/log.md > /tmp/log_merged.md && mv /tmp/log_merged.md ~/github/ai-docs/log.md
+cat /tmp/new_log_entry.md ~/github/docs/log.md > /tmp/log_merged.md && mv /tmp/log_merged.md ~/github/docs/log.md
 ```
 
 > If `log.md` starts with a `# heading` line, preserve it at the very top by splitting:
 > ```bash
-> head -1 ~/github/ai-docs/log.md > /tmp/log_merged.md
+> head -1 ~/github/docs/log.md > /tmp/log_merged.md
 > cat /tmp/new_log_entry.md >> /tmp/log_merged.md
-> tail -n +2 ~/github/ai-docs/log.md >> /tmp/log_merged.md
-> mv /tmp/log_merged.md ~/github/ai-docs/log.md
+> tail -n +2 ~/github/docs/log.md >> /tmp/log_merged.md
+> mv /tmp/log_merged.md ~/github/docs/log.md
 > ```
 
 **ingest** and **lint** log entries may stay more detailed (bullets) than pr-sync; see the main `SKILL.md` Ingest and Lint sections.
@@ -147,13 +147,13 @@ cat /tmp/new_log_entry.md ~/github/ai-docs/log.md > /tmp/log_merged.md && mv /tm
 
 ## sync-state.md — Update row
 
-Update (or insert) a repo's `last_sync` entry in `ai-docs/sync-state.md`.
+Update (or insert) a repo's `last_sync` entry in `docs/sync-state.md`.
 
 ```bash
 REPO="<org/repo>"
 TIMESTAMP="<ISO8601 UTC e.g. 2025-04-18T14:23:00Z>"
 LATEST_PR="#<N>"
-SYNC_FILE=~/github/ai-docs/sync-state.md
+SYNC_FILE=~/github/docs/sync-state.md
 
 # Use awk for safe in-place row update or insert
 awk -v repo="$REPO" -v ts="$TIMESTAMP" -v pr="$LATEST_PR" '
@@ -170,7 +170,7 @@ awk -v repo="$REPO" -v ts="$TIMESTAMP" -v pr="$LATEST_PR" '
 
 > If `sync-state.md` does not yet exist, create it first:
 > ```bash
-> cat > ~/github/ai-docs/sync-state.md << 'EOF'
+> cat > ~/github/docs/sync-state.md << 'EOF'
 > # Sync State
 >
 > | repo | last_sync | latest_pr_ingested |
@@ -184,15 +184,15 @@ awk -v repo="$REPO" -v ts="$TIMESTAMP" -v pr="$LATEST_PR" '
 
 ## Knowledge graph & README Mermaid
 
-The script lives in the sre-knowledge-base skill, **not** in `ai-docs`. After **any** create/update to `knowledge-graph.json` (full ingest, incremental pr-sync, or lint that changes the graph):
+The script lives in the wiki skill, **not** in `docs`. After **any** create/update to `knowledge-graph.json` (full ingest, incremental pr-sync, or lint that changes the graph):
 
 ```bash
-python3 ~/.claude/skills/sre-knowledge-base/references/render_knowledge_graph_mermaid.py \
-  --wiki-root ~/github/ai-docs \
+python3 ~/.claude/skills/wiki/references/render_knowledge_graph_mermaid.py \
+  --wiki-root ~/github/docs \
   --update-readme
 ```
 
-`--wiki-root` is the directory that contains `knowledge-graph.json` and `README.md` (default if omitted: `~/github/ai-docs`). This rewrites the Mermaid block in `README.md` between `<!-- kg-mermaid-start -->` and `<!-- kg-mermaid-end -->`. Do not edit that block by hand. If markers are missing, add a `### Knowledge graph` section with those markers (see the live `README.md` in ai-docs) before running.
+`--wiki-root` is the directory that contains `knowledge-graph.json` and `README.md` (default if omitted: `~/github/docs`). This rewrites the Mermaid block in `README.md` between `<!-- kg-mermaid-start -->` and `<!-- kg-mermaid-end -->`. Do not edit that block by hand. If markers are missing, add a `### Knowledge graph` section with those markers (see the live `README.md` in docs) before running.
 
 ---
 
@@ -224,11 +224,11 @@ Used at the start of a task to load the "SRE Context".
 
 ```bash
 # 1. Query Mesh for the entity and its properties/relations
-jq '.entities[] | select(.id == "<entity-id>")' ~/github/ai-docs/memory-mesh.json
-jq '.relations[] | select(.from == "<entity-id>" or .to == "<entity-id>")' ~/github/ai-docs/memory-mesh.json
+jq '.entities[] | select(.id == "<entity-id>")' ~/github/docs/memory-mesh.json
+jq '.relations[] | select(.from == "<entity-id>" or .to == "<entity-id>")' ~/github/docs/memory-mesh.json
 
 # 2. Wake up related insights and events
-jq '.insights[] | select(.entity_id == "<entity-id>")' ~/github/ai-docs/memory-mesh.json | jq -r '.ref'
+jq '.insights[] | select(.entity_id == "<entity-id>")' ~/github/docs/memory-mesh.json | jq -r '.ref'
 ```
 
 ### Capture — Insight & Event Recording
@@ -236,7 +236,7 @@ Used during the "Reflect" phase after a task.
 
 ```bash
 # 1. Create an Event record (Journal)
-cat > ~/github/ai-docs/events/<YYYY-MM-DD-event-name>.md << 'EOF'
+cat > ~/github/docs/events/<YYYY-MM-DD-event-name>.md << 'EOF'
 ---
 title: "<Event Title>"
 date: "<ISO8601 UTC>"
@@ -250,33 +250,16 @@ EOF
 
 # 2. Update Memory Mesh with the Insight
 # Use a temporary file and jq to append an insight
-jq '.insights += [{ "id": "ins-$(date +%s)", "entity_id": "<id>", "fact": "<insight>", "ref": "events/<file>.md", "timestamp": "<UTC>", "severity": "info" }]' ~/github/ai-docs/memory-mesh.json > /tmp/mesh_tmp.json && mv /tmp/mesh_tmp.json ~/github/ai-docs/memory-mesh.json
+jq '.insights += [{ "id": "ins-$(date +%s)", "entity_id": "<id>", "fact": "<insight>", "ref": "events/<file>.md", "timestamp": "<UTC>", "severity": "info" }]' ~/github/docs/memory-mesh.json > /tmp/mesh_tmp.json && mv /tmp/mesh_tmp.json ~/github/docs/memory-mesh.json
 ```
 
 ---
-
-## Migration — Old Wiki $\rightarrow$ Memory Mesh
-
-### Phase 1: Seed the Mesh from Index
-```bash
-# Extract all unique repos/topics from index.md to create initial nodes
-grep -E "repos/|topics/" ~/github/ai-docs/index.md | sed 's/.*\[\(.*\)\].*/\1/' | sort -u
-```
-
-### Phase 2: Fact Extraction (Bulk)
-For each identified file in `index.md`, the agent should:
-1. Read the file.
-2. Extract key-value pairs (e.g., `version: 1.2` $\rightarrow$ `props: { "version": "1.2" }`).
-3. Update `memory-mesh.json`.
-
----
-
 ## File Size Management (Rotation & Splitting)
 
 ### Step 1 — Check File Size
 ```bash
 # Check if file exceeds limit (e.g., 50KB)
-FILE_SIZE=$(stat -f%z "ai-docs/<path>")
+FILE_SIZE=$(stat -f%z "docs/<path>")
 if [ "$FILE_SIZE" -gt 51200 ]; then
   echo "LIMIT_EXCEEDED"
 fi
@@ -285,9 +268,8 @@ fi
 ### Step 2 — Logical Split
 When `LIMIT_EXCEEDED` is triggered, do NOT use `split -l`. Use a **Logical Split**:
 1. **Identify Boundaries**: For `repos/<repo>/infrastructure.md`, split by service or category (e.g., `network.md`, `iam.md`, `compute.md`).
-2. **Distribute Content**: 
-   - Create new files: `ai-docs/repos/<repo>/infrastructure/network.md`.
+2. **Distribute Content**:
+   - Create new files: `docs/repos/<repo>/infrastructure/network.md`.
    - Move relevant sections from the original file to the new files.
 3. **Update Mesh**: Update the `canonical_file` pointer in `memory-mesh.json` for each entity.
 4. **Update Index**: Add new split files to `index.md`.
-

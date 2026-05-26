@@ -1,6 +1,6 @@
 # SRE Knowledge Base Skill
 
-The `sre-knowledge-base` skill builds, updates, and queries a persistent SRE knowledge wiki (`ai-docs`) derived from engineering repositories. It transforms raw code and PR history into a structured, relational knowledge base to improve infrastructure visibility and reliability.
+The `wiki` skill builds, updates, and queries a persistent SRE knowledge wiki (`docs`) derived from engineering repositories. It transforms raw code and PR history into a structured, relational knowledge base to improve infrastructure visibility and reliability.
 
 ## Overview
 
@@ -18,9 +18,9 @@ Instead of relying on potentially stale manual documentation, this skill treats 
 ### The Knowledge Graph
 At the heart of the skill is `knowledge-graph.json`, a relational map of entities (e.g., `Service A` $\xrightarrow{deployed\_on}$ `Cluster B`). This graph is used to:
 1. Identify all affected documentation when a specific entity is changed in a PR.
-2. Generate a visual Mermaid diagram in the `ai-docs/README.md`.
+2. Generate a visual Mermaid diagram in the `docs/README.md`.
 
-### Wiki Structure (`ai-docs/`)
+### Wiki Structure (`docs/`)
 The resulting wiki is organized into:
 - **`repos/`**: Deep dives into specific repositories.
 - **`topics/`**: Cross-cutting SRE patterns (e.g., CI/CD strategies, alerting standards).
@@ -31,16 +31,16 @@ The resulting wiki is organized into:
 
 This is a Claude Code skill. You can trigger it using phrases such as:
 - *"Analyze my repos"* or *"Document this repo"* (starts an Ingest)
-- *"Update ai-docs"* or *"Sync the knowledge base"* (starts an Incremental Update)
-- *"Ask wiki: [question]"* or *"Query ai-docs"* (performs a Query)
-- *"Lint ai-docs"* (performs a Lint operation)
+- *"Update docs"* or *"Sync the knowledge base"* (starts an Incremental Update)
+- *"Ask wiki: [question]"* or *"Query docs"* (performs a Query)
+- *"Lint docs"* (performs a Lint operation)
 
 ## Development
 
 ### Maintaining the Graph
 Whenever the `knowledge-graph.json` is modified, the Mermaid diagram in the wiki's README must be regenerated:
 ```bash
-python3 references/render_knowledge_graph_mermaid.py --wiki-root <path-to-ai-docs> --update-readme
+python3 references/render_knowledge_graph_mermaid.py --wiki-root <path-to-docs> --update-readme
 ```
 
 ### Reference Materials

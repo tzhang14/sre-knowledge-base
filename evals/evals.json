@@ -1,22 +1,22 @@
 {
-  "skill_name": "sre-knowledge-base",
+  "skill_name": "wiki",
   "evals": [
     {
       "id": 0,
-      "prompt": "Analyze the 'platform' repository and build the initial SRE knowledge base in ai-docs/. Make sure to identify critical gaps in the infrastructure documentation.",
-      "expected_output": "A structured ai-docs/ directory containing index.md, log.md, sync-state.md, and a detailed repo-specific knowledge-skill.md with evidence-backed claims and a gap report.",
+      "prompt": "Analyze the 'platform' repository and build the initial SRE knowledge base in docs/. Make sure to identify critical gaps in the infrastructure documentation.",
+      "expected_output": "A structured docs/ directory containing index.md, log.md, sync-state.md, and a detailed repo-specific knowledge-skill.md with evidence-backed claims and a gap report.",
       "files": []
     },
     {
       "id": 1,
       "prompt": "Sync the 'platform' repository with the latest merged PRs. Update the knowledge base to reflect these changes, ensure all affected files have the correct updated timestamp, and record the sync in log.md.",
-      "expected_output": "Per sre-knowledge-base Incremental Update: PRs triaged as wiki vs log_only; wiki PRs update repos/ (and topics/ when appropriate) with correct updated: timestamps; log_only PRs appear as one table row each in log.md; sync-state.md advances to MAX mergedAt for all processed PRs; compact pr-sync log entry, not a full file manifest.",
+      "expected_output": "Per wiki Incremental Update: PRs triaged as wiki vs log_only; wiki PRs update repos/ (and topics/ when appropriate) with correct updated: timestamps; log_only PRs appear as one table row each in log.md; sync-state.md advances to MAX mergedAt for all processed PRs; compact pr-sync log entry, not a full file manifest.",
       "files": []
     },
     {
       "id": 2,
       "prompt": "Based on the SRE knowledge base, how is the EKS managed node group configured for the platform cluster, and where is the authoritative source for the replica count? Provide citations.",
-      "expected_output": "A concise answer explaining the EKS configuration with an inline citation to the specific file in ai-docs/repos/platform/.",
+      "expected_output": "A concise answer explaining the EKS configuration with an inline citation to the specific file in docs/repos/platform/.",
       "files": []
     }
   ]

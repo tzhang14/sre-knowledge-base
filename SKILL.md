@@ -1,21 +1,21 @@
 ---
-name: sre-knowledge-base
+name: wiki
 description: >
-  Symmetric Memory Mesh for SRE. Maintains a dual-layer knowledge base: 
-  a high-density structural brain (memory-mesh.json) for AI and a narrative wiki (ai-docs/) for humans.
-  Use for: documenting infrastructure, syncing repo changes, querying SRE knowledge, 
+  Symmetric Memory Mesh for SRE. Maintains a dual-layer knowledge base:
+  a high-density structural brain (memory-mesh.json) for AI and a narrative wiki (docs/) for humans.
+  Use for: documenting infrastructure, syncing repo changes, querying SRE knowledge,
   capturing incident post-mortems, and managing the SRE knowledge lifecycle.
-  Trigger phrases: "analyze my repos", "document this repo", "update ai-docs", "recall memory",
-  "capture insight", "migrate wiki", "query ai-docs", "lint ai-docs".
+  Trigger phrases: "analyze my repos", "document this repo", "update docs", "recall memory",
+  "capture insight", "migrate wiki", "query docs", "lint docs".
 ---
 
 # SRE Memory Mesh Skill
 
 This skill implements a **Symmetric Memory System**. It treats knowledge as a graph of facts and a journal of experiences, ensuring that AI can retrieve technical details in O(1) time while humans can read them as narratives.
 
-> **The Brain**: `ai-docs/memory-mesh.json` (Atomic facts, relationships, insight pointers).
-> **The View**: `ai-docs/repos/` & `ai-docs/topics/` (Authoritative narrative docs).
-> **The Journal**: `ai-docs/events/` (SRE experience logs: Symptom $\rightarrow$ Cause $\rightarrow$ Fix).
+> **The Brain**: `docs/memory-mesh.json` (Atomic facts, relationships, insight pointers).
+> **The View**: `docs/repos/` & `docs/topics/` (Authoritative narrative docs).
+> **The Journal**: `docs/events/` (SRE experience logs: Symptom $\rightarrow$ Cause $\rightarrow$ Fix).
 
 ---
 
@@ -25,9 +25,9 @@ Every operation must follow this loop to ensure the memory stays alive and accur
 1. **Recall (Wakeup)**: Before acting, query `memory-mesh.json` $\rightarrow$ retrieve related entities, properties, and historical `events/` $\rightarrow$ inject as "Memory Snapshot" into context.
 2. **Execute**: Perform the requested SRE task using the recalled context.
 3. **Reflect**: After completion, ask: "What new fact or experience was uncovered?"
-4. **Capture**: 
+4. **Capture**:
    - **Fact**: Update `memory-mesh.json` (properties/relations).
-   - **Experience**: Create/update record in `ai-docs/events/`.
+   - **Experience**: Create/update record in `docs/events/`.
    - **Narrative**: Patch relevant `.md` files in `repos/` or `topics/`.
 
 ---
@@ -40,9 +40,8 @@ Every operation must follow this loop to ensure the memory stays alive and accur
 | **Ingest** | New repo / Full refresh | [Ingest Workflow](#ingest-workflow) |
 | **Incremental Update** | Sync merged PRs | [Incremental Update Workflow](#incremental-update-workflow) |
 | **Capture** | Post-task reflection | [Capture Workflow](#capture-workflow) |
-| **Migration** | Old Wiki $\rightarrow$ New Mesh | [Migration Workflow](#migration-workflow) |
 | **Query** | Question about infra/experience | [Query Workflow](#query-workflow) |
-| **Lint & Maintenance** | "lint ai-docs", size limits hit | [Lint & Maintenance](#lint-maintenance) |
+| **Lint & Maintenance** | "lint docs", size limits hit | [Lint & Maintenance](#lint-maintenance) |
 
 ---
 
@@ -76,17 +75,9 @@ Every operation must follow this loop to ensure the memory stays alive and accur
 ### Capture Workflow (Post-Task Reflection)
 **Goal**: Convert a successful operation into a durable memory.
 1. **Reflect**: Identify a "newly discovered truth" or "fixed pitfall".
-2. **Write Event**: Create `ai-docs/events/YYYY-MM-DD-title.md` (follow `templates.md`).
+2. **Write Event**: Create `docs/events/YYYY-MM-DD-title.md` (follow `templates.md`).
 3. **Mesh Link**: Add an `insight` entry in `memory-mesh.json` pointing to the event file.
 4. **Wiki Patch**: If the insight changes a documented pattern, update `repos/` or `topics/`.
-
-### Migration Workflow (Old $\rightarrow$ New)
-**Goal**: Convert legacy Wiki files into the Memory Mesh format.
-1. **Scan Index**: Parse `index.md` to identify all known entities.
-2. **Skeletal Mesh**: Create initial nodes/edges in `memory-mesh.json` based on file paths.
-3. **Deep Extraction**: Read each file $\rightarrow$ extract specific values $\rightarrow$ populate `props` in Mesh.
-4. **Experience Mining**: Search for "Troubleshooting" or "Gotchas" sections $\rightarrow$ move them to `events/`.
-5. **Validation**: Ensure `canonical_file` pointers in Mesh match actual files.
 
 ### Query Workflow
 **Goal**: Answer a question by synthesizing Brain + View.
