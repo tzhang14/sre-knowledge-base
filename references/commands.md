@@ -215,3 +215,79 @@ compare_values() {
   fi
 }
 ```
+
+---
+## Symmetric Memory (Recall & Capture)
+
+### Recall — Memory Wakeup
+Used at the start of a task to load the "SRE Context".
+
+```bash
+# 1. Query Mesh for the entity and its properties/relations
+jq '.entities[] | select(.id == "<entity-id>")' ~/github/ai-docs/memory-mesh.json
+jq '.relations[] | select(.from == "<entity-id>" or .to == "<entity-id>")' ~/github/ai-docs/memory-mesh.json
+
+# 2. Wake up related insights and events
+jq '.insights[] | select(.entity_id == "<entity-id>")' ~/github/ai-docs/memory-mesh.json | jq -r '.ref'
+```
+
+### Capture — Insight & Event Recording
+Used during the "Reflect" phase after a task.
+
+```bash
+# 1. Create an Event record (Journal)
+cat > ~/github/ai-docs/events/<YYYY-MM-DD-event-name>.md << 'EOF'
+---
+title: "<Event Title>"
+date: "<ISO8601 UTC>"
+entities: ["<id-1>", "<id-2>"]
+category: "incident" | "change" | "discovery" | "migration"
+severity: "critical" | "warning" | "info"
+---
+# [Event Title]
+... (follow templates.md)
+EOF
+
+# 2. Update Memory Mesh with the Insight
+# Use a temporary file and jq to append an insight
+jq '.insights += [{ "id": "ins-$(date +%s)", "entity_id": "<id>", "fact": "<insight>", "ref": "events/<file>.md", "timestamp": "<UTC>", "severity": "info" }]' ~/github/ai-docs/memory-mesh.json > /tmp/mesh_tmp.json && mv /tmp/mesh_tmp.json ~/github/ai-docs/memory-mesh.json
+```
+
+---
+
+## Migration — Old Wiki $\rightarrow$ Memory Mesh
+
+### Phase 1: Seed the Mesh from Index
+```bash
+# Extract all unique repos/topics from index.md to create initial nodes
+grep -E "repos/|topics/" ~/github/ai-docs/index.md | sed 's/.*\[\(.*\)\].*/\1/' | sort -u
+```
+
+### Phase 2: Fact Extraction (Bulk)
+For each identified file in `index.md`, the agent should:
+1. Read the file.
+2. Extract key-value pairs (e.g., `version: 1.2` $\rightarrow$ `props: { "version": "1.2" }`).
+3. Update `memory-mesh.json`.
+
+---
+
+## File Size Management (Rotation & Splitting)
+
+### Step 1 — Check File Size
+```bash
+# Check if file exceeds limit (e.g., 50KB)
+FILE_SIZE=$(stat -f%z "ai-docs/<path>")
+if [ "$FILE_SIZE" -gt 51200 ]; then
+  echo "LIMIT_EXCEEDED"
+fi
+```
+
+### Step 2 — Logical Split
+When `LIMIT_EXCEEDED` is triggered, do NOT use `split -l`. Use a **Logical Split**:
+1. **Identify Boundaries**: For `repos/<repo>/infrastructure.md`, split by service or category (e.g., `network.md`, `iam.md`, `compute.md`).
+2. **Distribute Content**: 
+   - Create new files: `ai-docs/repos/<repo>/infrastructure/network.md`.
+   - Move relevant sections from the original file to the new files.
+3. **Update Mesh**: Update the `canonical_file` pointer in `memory-mesh.json` for each entity.
+4. **Update Index**: Add new split files to `index.md`.
+

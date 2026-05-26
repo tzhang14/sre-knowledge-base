@@ -191,36 +191,97 @@ One-paragraph description of what this wiki covers and how it is maintained.
 
 ---
 
-## Knowledge Graph Schema (`knowledge-graph.json`)
-The graph tracks entities and their relationships to prevent documentation drift.
+## Memory Mesh Schema (`memory-mesh.json`)
+The Brain: A high-density structure for AI retrieval. 
 
 ```json
 {
-  "version": "2.0",
+  "version": "3.0",
   "last_updated": "YYYY-MM-DDTHH:MM:SSZ",
-  "nodes": [
+  "entities": [
     {
-      "id": "entity-unique-id",
-      "name": "Human readable name",
-      "type": "cluster" | "service" | "module" | "secret" | "network",
-      "canonical_file": "repos/platform/infrastructure.md",
-      "metadata": {
-        "env": "prod",
-        "owner": "platform-team"
-      }
+      "id": "entity-id",
+      "name": "Human name",
+      "type": "cluster" | "service" | "module" | "secret" | "network" | "policy",
+      "props": {
+        "key": "value" 
+      },
+      "canonical_file": "repos/platform/infrastructure.md"
     }
   ],
-  "edges": [
+  "relations": [
     {
-      "from": "entity-id-1",
-      "to": "entity-id-2",
-      "relationship": "deployed_on" | "depends_on" | "managed_by" | "routes_to",
-      "description": "Short explanation of the link"
+      "from": "id-1",
+      "to": "id-2",
+      "relationship": "deployed_on" | "depends_on" | "managed_by" | "routes_to" | "triggers",
+      "description": "Short explanation"
+    }
+  ],
+  "insights": [
+    {
+      "id": "insight-id",
+      "entity_id": "entity-id",
+      "fact": "The specific technical insight or pitfall",
+      "ref": "events/2026-05-23-oom.md",
+      "timestamp": "YYYY-MM-DDTHH:MM:SSZ",
+      "severity": "critical" | "warning" | "info"
     }
   ]
 }
 ```
-**Graph Rules:**
-1. Every `repos/<repo>/` page must have at least one corresponding node in the graph.
-2. `topics/` pages are mapped to nodes via `edges`.
-3. When a node is updated, all connected edges must be traversed to identify a a "blast radius" of affected docs.
+**Mesh Rules:**
+1. **Symmetry**: Any change to the Mesh must be mirrored in the human-readable `repos/` or `events/` files.
+2. **Atomic Facts**: `props` should contain the smallest possible units of information.
+3. **Insight Linking**: Every `insight` must point to a file in `events/` or a specific section in `repos/`.
+
+---
+
+## Event Record Template (`events/`)
+The Journal: Captures the "how" and "why" of SRE operations.
+
+```markdown
+---
+title: "Event Description"
+date: "YYYY-MM-DDTHH:MM:SSZ"
+entities: ["entity-id-1", "entity-id-2"]
+category: "incident" | "change" | "discovery" | "migration"
+severity: "critical" | "warning" | "info"
+---
+# [Event Title]
+
+## 🚩 Symptom
+Describe what was observed (logs, alerts, user reports).
+
+## 🔍 Investigation
+The path taken to find the root cause. 
+- Tried: X $\rightarrow$ Result: Y
+- Checked: Z $\rightarrow$ Observation: W
+
+## 💡 Root Cause
+The definitive reason why this happened.
+
+## ✅ Resolution
+The exact steps taken to resolve the issue. 
+- Command: `...`
+- Change: `...`
+
+## 🧠 Lesson Learned
+What should we remember for next time? How do we prevent this?
+- [ ] Update Runbook: ...
+- [ ] Add Alert: ...
+```
+
+---
+
+## File Size & Rotation Policy
+To prevent "Mega-files" that exhaust AI context and human patience:
+
+**Limit**: Max file size $\approx$ 50KB or 1000 lines.
+**Trigger**: Before any write, check if the change will push the file over the limit.
+
+**Rotation Logic**:
+1. **Logical Split**: Divide content by entity, service, or sub-topic.
+2. **Versioning**: 
+   - For `repos/`: create sub-folders (e.g., `repos/<repo>/infrastructure/` $\rightarrow$ `network.md`, `compute.md`).
+   - For `events/`: rotate by month (e.g., `events/2026-05-insights.md` $\rightarrow$ `events/2026-06-insights.md`).
+3. **Index Update**: Ensure `index.md` reflects all new split files.
